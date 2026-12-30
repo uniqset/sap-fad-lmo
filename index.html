@@ -56,7 +56,14 @@ function ambil() {
 function mulai() {
   var simpanan = null;
   try { simpanan = localStorage.getItem(KUNCI); } catch (e) {}
-  if (simpanan) { ambil().catch(function () {}); tampil(simpanan); return; } // versi baru dipakai pada pembukaan berikutnya
+  if (simpanan) { // tampil seketika dari simpanan, lalu ganti ke versi baru selama formulir belum dibuka
+    tampil(simpanan);
+    ambil().then(function (html) {
+      var isi = document.querySelector('.sid');
+      if (html !== simpanan && window.S && !S.jenis && document.activeElement !== isi) tampil(html);
+    }).catch(function () {});
+    return;
+  }
   ambil().then(tampil).catch(function () {
     var m = document.getElementById('m'), b = document.createElement('button');
     m.textContent = 'Formulir belum bisa dimuat. Periksa sinyal, lalu coba lagi. ';
