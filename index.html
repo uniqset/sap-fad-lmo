@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SAP Manual FAD LMO</title>
+<style>
+body{margin:0;background:#F1F5F9;color:#1E293B;font:16px/1.45 "Segoe UI",Roboto,-apple-system,Arial,sans-serif}
+header{background:#10243E;color:#fff;padding:20px 18px;font-size:21px;font-weight:700}
+main{padding:22px 18px}
+button{min-height:48px;padding:10px 18px;font:inherit;font-weight:600;color:#fff;background:#00875A;border:0;border-radius:8px}
+</style>
+</head>
+<body>
+<header>SAP Manual FAD LMO</header>
+<main id="m" aria-live="polite">Memuat formulir...</main>
+<script>
+// Halaman ini hanya bingkai. Formulir dan data berasal dari Apps Script,
+// diminta tanpa cookie agar tidak terpengaruh akun Google di browser.
+var API = 'https://script.google.com/macros/s/AKfycbx4Xd2lwU2_RRukta2rXfcKhz6H3dZ_zFUrngpXaLHld7IEQ9XlnGB-KJMmM08WZD982g/exec';
+var KUNCI = 'sap_halaman';
+
+// Pengganti google.script.run, disisipkan ke formulir
+function jembatan(API) {
+  function buat(ok, gagal) {
+    function panggil(aksi, isi) {
+      fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ aksi: aksi, isi: isi }) })
+        .then(function (r) { if (!r.ok) throw new Error('Server belum merespons. Coba kirim lagi.'); return r.json(); })
+        .then(function (o) { if (!o.ok) throw new Error(o.pesan); return o.hasil; })
+        .then(ok, function (e) { gagal(e instanceof TypeError ? new Error('Periksa sinyal, lalu coba lagi.') : e); });
+    }
+    return {
+      withSuccessHandler: function (f) { return buat(f, gagal); },
+      withFailureHandler: function (f) { return buat(ok, f); },
+      cariSid: function (s) { panggil('cari', s); },
+      kirimSap: function (p) { panggil('kirim', p); }
+    };
+  }
+  window.google = { script: { run: buat(function () {}, function () {}) } };
+}
+function tampil(html) {
+  var sisip = '<meta name="viewport" content="width=device-width, initial-scale=1"><title>SAP Manual FAD LMO</title>' +
+    '<script>(' + jembatan + ')(' + JSON.stringify(API) + ')<\/script>';
+  document.open();
+  document.write(html.replace('<head>', function () { return '<head>' + sisip; }));
+  document.close();
+}
+function ambil() {
+  return fetch(API + '?halaman=1', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (o) {
+    if (!o.html) throw new Error('kosong');
+    try { localStorage.setItem(KUNCI, o.html); } catch (e) {}
+    return o.html;
+  });
+}
+function mulai() {
+  var simpanan = null;
+  try { simpanan = localStorage.getItem(KUNCI); } catch (e) {}
+  if (simpanan) { ambil().catch(function () {}); tampil(simpanan); return; } // versi baru dipakai pada pembukaan berikutnya
+  ambil().then(tampil).catch(function () {
+    var m = document.getElementById('m'), b = document.createElement('button');
+    m.textContent = 'Formulir belum bisa dimuat. Periksa sinyal, lalu coba lagi. ';
+    b.textContent = 'Coba lagi'; b.onclick = function () { m.textContent = 'Memuat formulir...'; mulai(); };
+    m.appendChild(document.createElement('br')); m.appendChild(document.createElement('br')); m.appendChild(b);
+  });
+}
+mulai();
+</script>
+</body>
+</html>
