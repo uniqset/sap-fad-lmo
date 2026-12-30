@@ -16,6 +16,7 @@ button{min-height:48px;padding:10px 18px;font:inherit;font-weight:600;color:#fff
 <header>SAP Manual FAD LMO</header>
 <main id="m" aria-live="polite">Memuat formulir...</main>
 <script>
+(function () { // terpisah dari formulir agar nama fungsi tidak bentrok
 // Halaman ini hanya bingkai. Formulir dan data berasal dari Apps Script,
 // diminta tanpa cookie agar tidak terpengaruh akun Google di browser.
 var API = 'https://script.google.com/macros/s/AKfycbx4Xd2lwU2_RRukta2rXfcKhz6H3dZ_zFUrngpXaLHld7IEQ9XlnGB-KJMmM08WZD982g/exec';
@@ -57,10 +58,11 @@ function mulai() {
   var simpanan = null;
   try { simpanan = localStorage.getItem(KUNCI); } catch (e) {}
   if (simpanan) { // tampil seketika dari simpanan, lalu ganti ke versi baru selama formulir belum dibuka
+    var terbaru = ambil();
     tampil(simpanan);
-    ambil().then(function (html) {
+    terbaru.then(function (html) {
       var isi = document.querySelector('.sid');
-      if (html !== simpanan && window.S && !S.jenis && document.activeElement !== isi) tampil(html);
+      if (html !== simpanan && window.S && !window.S.jenis && document.activeElement !== isi) tampil(html);
     }).catch(function () {});
     return;
   }
@@ -72,6 +74,7 @@ function mulai() {
   });
 }
 addEventListener('load', mulai); // tunggu halaman selesai dibaca agar bingkai terganti penuh
+})();
 </script>
 </body>
 </html>
